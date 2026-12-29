@@ -1,0 +1,4 @@
+/* Optional static server for local preview: node tools/serve.js (index.html also opens directly). */
+const http = require('http'), fs = require('fs'), path = require('path'), root = path.resolve(__dirname, '..');
+const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
+http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')); if (!f.startsWith(root + path.sep)) { r.writeHead(403); return r.end(); } fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': (mime[path.extname(f)] || 'application/octet-stream') + '; charset=utf-8', 'Cache-Control': 'no-store' }); r.end(e ? 'Not found' : d); }); }).listen(5178, '127.0.0.1', () => console.log('http://localhost:5178'));
